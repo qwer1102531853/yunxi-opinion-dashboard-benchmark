@@ -1,0 +1,10 @@
+{
+  "script": "scripts/generate_data.py",
+  "seed": 20261231,
+  "row_count": 3000,
+  "date_min": "2026-09-01",
+  "date_max": "2026-11-30",
+  "output": "public_opinion_sentiment.csv",
+  "sha256": "5c3fefb44fee6eb0b3856fbe51e15ec4dfd7b67859daa82d0d42df52d65fb3f7",
+  "note": "100% synthetic data generated locally; no real personal data or production records."
+}
