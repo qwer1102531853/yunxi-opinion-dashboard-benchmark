@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="云溪文旅舆情监测数据看板：可筛选、可交互、可运行的纯前端 Visual Coding 参考成品。">
+  <title>云溪文旅舆情监测 · 数据看板</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">溪</div>
+      <div>
+        <p class="eyebrow">YUNXI CULTURE &amp; TOURISM</p>
+        <h1>云溪文旅舆情监测</h1>
+        <p class="subtitle">2026 秋季品牌声量看板 · 合成演示数据</p>
+      </div>
+    </div>
+    <div class="header-meta" aria-label="数据范围">
+      <span class="meta-pill">数据范围 <strong id="metaRange">—</strong></span>
+      <span class="meta-pill meta-pill-soft">共 <strong id="metaRows">0</strong> 条</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="filter-card" aria-label="筛选条件">
+      <div class="filter-grid">
+        <label class="field">
+          <span>开始日期</span>
+          <input type="date" id="startDate" aria-label="开始日期">
+        </label>
+        <label class="field">
+          <span>结束日期</span>
+          <input type="date" id="endDate" aria-label="结束日期">
+        </label>
+        <label class="field">
+          <span>渠道</span>
+          <select id="channelFilter" aria-label="渠道筛选"><option value="all">全部渠道</option></select>
+        </label>
+        <label class="field">
+          <span>情感</span>
+          <select id="sentimentFilter" aria-label="情感筛选"><option value="all">全部情感</option></select>
+        </label>
+        <label class="field">
+          <span>话题</span>
+          <select id="topicFilter" aria-label="话题筛选"><option value="all">全部话题</option></select>
+        </label>
+        <label class="field">
+          <span>区域</span>
+          <select id="regionFilter" aria-label="区域筛选"><option value="all">全部区域</option></select>
+        </label>
+        <label class="field field-search">
+          <span>关键词</span>
+          <input type="search" id="searchInput" placeholder="搜索摘要 / 编号 / 热词" aria-label="关键词搜索">
+        </label>
+      </div>
+      <div class="filter-footer">
+        <div class="preset-group" role="group" aria-label="快捷日期范围">
+          <button type="button" class="preset-btn is-active" data-preset="all">全部</button>
+          <button type="button" class="preset-btn" data-preset="sep">9 月</button>
+          <button type="button" class="preset-btn" data-preset="oct">10 月</button>
+          <button type="button" class="preset-btn" data-preset="nov">11 月</button>
+        </div>
+        <div class="filter-footer-right">
+          <span id="resultCount" class="result-count" aria-live="polite">正在加载数据…</span>
+          <button type="button" id="resetBtn" class="btn btn-secondary">重置筛选</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="核心指标">
+      <article class="kpi-card kpi-blue">
+        <div class="kpi-top"><span class="kpi-label">总声量</span><span class="kpi-icon" aria-hidden="true">≋</span></div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-sub" id="kpiTotalSub">当前筛选记录数</div>
+      </article>
+      <article class="kpi-card kpi-green">
+        <div class="kpi-top"><span class="kpi-label">正面占比</span><span class="kpi-icon" aria-hidden="true">↑</span></div>
+        <div class="kpi-value" id="kpiPositiveRate">0.0%</div>
+        <div class="kpi-sub" id="kpiPositiveCount">正面 0 条</div>
+      </article>
+      <article class="kpi-card kpi-red">
+        <div class="kpi-top"><span class="kpi-label">负面占比</span><span class="kpi-icon" aria-hidden="true">!</span></div>
+        <div class="kpi-value" id="kpiNegativeRate">0.0%</div>
+        <div class="kpi-sub" id="kpiNegativeCount">负面 0 条</div>
+      </article>
+      <article class="kpi-card kpi-amber">
+        <div class="kpi-top"><span class="kpi-label">总互动量</span><span class="kpi-icon" aria-hidden="true">◈</span></div>
+        <div class="kpi-value" id="kpiEngagement">0</div>
+        <div class="kpi-sub" id="kpiEngagementSub">平均热度 0.0</div>
+      </article>
+    </section>
+
+    <section class="insight-strip" id="insightStrip" aria-label="自动洞察">
+      <div class="insight-card"><span class="insight-kicker">声量最高渠道</span><strong id="insightChannel">—</strong><p id="insightChannelText">加载中…</p></div>
+      <div class="insight-card"><span class="insight-kicker">负面最集中话题</span><strong id="insightTopic">—</strong><p id="insightTopicText">加载中…</p></div>
+      <div class="insight-card"><span class="insight-kicker">声量峰值日</span><strong id="insightPeak">—</strong><p id="insightPeakText">加载中…</p></div>
+    </section>
+
+    <section class="charts-grid" aria-label="图表与明细">
+      <article class="panel panel-trend">
+        <div class="panel-head">
+          <div>
+            <h2>声量趋势</h2>
+            <p class="panel-desc">按日汇总 · 悬浮查看当日情感明细</p>
+          </div>
+          <div class="segmented" role="group" aria-label="趋势指标切换">
+            <button type="button" class="segmented-btn is-active" data-metric="mentions">声量</button>
+            <button type="button" class="segmented-btn" data-metric="engagement">互动量</button>
+          </div>
+        </div>
+        <div id="trendChart" class="chart-box chart-box-trend" role="img" aria-label="声量趋势折线图"></div>
+      </article>
+
+      <article class="panel panel-channel">
+        <div class="panel-head">
+          <div><h2>渠道分布</h2><p class="panel-desc">点击渠道可联动筛选</p></div>
+        </div>
+        <div id="channelChart" class="bar-list"></div>
+      </article>
+
+      <article class="panel panel-sentiment">
+        <div class="panel-head"><div><h2>情感构成</h2><p class="panel-desc">点击图例可联动筛选</p></div></div>
+        <div class="donut-wrap">
+          <div id="sentimentDonut" class="donut-box"></div>
+          <div id="sentimentLegend" class="legend-list"></div>
+        </div>
+      </article>
+
+      <article class="panel panel-topic">
+        <div class="panel-head"><div><h2>话题热度</h2><p class="panel-desc">按声量排序 · 点击联动筛选</p></div></div>
+        <div id="topicChart" class="bar-list"></div>
+      </article>
+
+      <article class="panel panel-region">
+        <div class="panel-head"><div><h2>区域表现</h2><p class="panel-desc">负面率与平均热度</p></div></div>
+        <div id="regionTable" class="region-table"></div>
+      </article>
+
+      <article class="panel panel-words">
+        <div class="panel-head"><div><h2>高频热词</h2><p class="panel-desc">点击热词可填入关键词搜索</p></div><span class="panel-hint" id="wordCountHint"></span></div>
+        <div id="hotWords" class="word-cloud"></div>
+      </article>
+
+      <article class="panel panel-table">
+        <div class="panel-head">
+          <div>
+            <h2>舆情明细</h2>
+            <p class="panel-desc" id="tableSummary">当前筛选 0 条</p>
+          </div>
+          <button type="button" id="exportBtn" class="btn btn-secondary">导出当前筛选 CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col"><button type="button" class="sort-btn" data-sort="date">日期 <span class="sort-arrow" aria-hidden="true"></span></button></th>
+                <th scope="col">渠道</th>
+                <th scope="col">情感</th>
+                <th scope="col">话题</th>
+                <th scope="col">区域</th>
+                <th scope="col"><button type="button" class="sort-btn" data-sort="heat">热度 <span class="sort-arrow" aria-hidden="true"></span></button></th>
+                <th scope="col"><button type="button" class="sort-btn" data-sort="engagement">互动量 <span class="sort-arrow" aria-hidden="true"></span></button></th>
+                <th scope="col">摘要</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" aria-label="表格分页">
+          <button type="button" id="prevPage" class="btn btn-secondary btn-small">上一页</button>
+          <span id="pageInfo">第 0 / 0 页</span>
+          <button type="button" id="nextPage" class="btn btn-secondary btn-small">下一页</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <span>云溪文旅舆情监测 · 纯前端参考成品</span>
+    <span>数据为原创合成演示数据 · 无外部依赖 · 允许用于 AI 训练与评测</span>
+  </footer>
+
+  <div id="tooltip" class="chart-tooltip" hidden></div>
+  <script src="assets/app.js"></script>
+</body>
+</html>
